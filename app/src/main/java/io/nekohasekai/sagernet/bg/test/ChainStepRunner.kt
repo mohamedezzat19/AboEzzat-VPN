@@ -144,7 +144,7 @@ internal object ChainStepRunner {
         private val tunnelsUp: MutableSet<String>,
         private val done: () -> Unit,
     ) : URLTestHandler {
-        override fun onResult(tag: String?, latencyMs: Int, error: String?) = guarded {
+        override fun onResult(tag: String?, latencyMs: Int, error: String?, inconclusive: Boolean) = guarded {
             if (tag != null) outcomes[tag] = Outcome(latencyMs, error.orEmpty())
         }
 
