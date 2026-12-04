@@ -80,7 +80,7 @@ internal class UrlTestRunner(session: TestSession) : LatencySweep(session) {
         // Results may land on another Go thread than the verdicts.
         private val failures = ConcurrentHashMap<String, ProbeResult>()
 
-        override fun onResult(tag: String?, latencyMs: Int, error: String?) = guarded {
+        override fun onResult(tag: String?, latencyMs: Int, error: String?, inconclusive: Boolean) = guarded {
             val id = profileOf(tag) ?: return@guarded
             val result = ProbeResult(id, latency = latencyMs, error = error.orEmpty())
             if (tag != null && result.error.isNotEmpty() && !ProxyEntity.isTestAborted(result.error)) {
