@@ -1,3 +1,8 @@
+#### 1.0.2
+
+* Refresh the Abo Adam Proxy app identity and launcher icon.
+* Keep the existing package name, release signing, and supported Android ABIs for compatible updates.
+
 #### 1.0.1
 
 * Redirect in-app update checks, release downloads, and changelog links to the AboEzzat Proxy repository.
