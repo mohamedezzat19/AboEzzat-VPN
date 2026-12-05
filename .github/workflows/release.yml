@@ -1,5 +1,12 @@
 name: AboEzzat Proxy Release
 on:
+  # Publish automatically whenever a version bump reaches main.
+  push:
+    branches:
+      - main
+    paths:
+      - 'nb4a.properties'
+  # Keep manual dispatch available for recovery or intentional re-publishing of a new version.
   workflow_dispatch:
     inputs:
       publish:
@@ -27,10 +34,10 @@ jobs:
       - name: Version
         id: version
         env:
-          PUBLISH: ${{ inputs.publish }}
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
         run: |
           set -euo pipefail
-          VERSION_NAME=$(sed -n 's/^VERSION_NAME=//p' nb4a.properties | tr -d '\r[:space:]')
+          VERSION_NAME=$(sed -n 's/^VERSION_NAME=//p' nb4a.properties | tr -d '\\r[:space:]')
           test -n "$VERSION_NAME"
           TAG="v$VERSION_NAME"
           if [ "$PUBLISH" = "true" ] && git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
@@ -39,9 +46,10 @@ jobs:
           fi
           echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
       # The release notes are the version's CHANGELOG.md section; a missing one fails before the build.
       - name: Changelog
-        if: ${{ inputs.publish }}
+        if: ${{ steps.version.outputs.publish == 'true' }}
         env:
           VERSION_NAME: ${{ steps.version.outputs.version }}
         run: bash buildScript/release_notes.sh "$VERSION_NAME" > /dev/null
@@ -55,7 +63,7 @@ jobs:
       - name: Release assets
         run: python3 buildScript/release_assets.py app/build/outputs/apk/oss/release dist stable
       - name: Upload artifact
-        if: ${{ !inputs.publish }}
+        if: ${{ steps.version.outputs.publish != 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: AboEzzat-Proxy-${{ steps.version.outputs.tag }}
@@ -63,7 +71,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Publish release
-        if: ${{ inputs.publish }}
+        if: ${{ steps.version.outputs.publish == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
